@@ -1,4 +1,9 @@
 # Changelog
+## 0.4.0
+- Inline readiness, count-up timer controls, preparation/rest options, optional local sound cues, full assessment sketch coverage, separate-side entry and transactional result saves.
+- Initial baseline-derived one-set targets, light versions of the same movements, dated four-week Sunday-first calendar, comparable first/latest results and reassessment prompt.
+- Preserve prior local records. Native compile and runtime tests pending.
+
 ## 0.3.1
 - Fix missing closing parenthesis in the assessment screen discovered by the first local analyzer run.
 - Treat analyzer informational notices as nonfatal while retaining errors, warnings and tests as build gates. Keep existing Material imports for compatibility.

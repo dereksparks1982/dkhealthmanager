@@ -21,7 +21,9 @@ class _HomeState extends State<Home>{
  Store get s=>widget.store;int tab=0;String search='';
  bool get advanced=>s.get('phase')=='Foundation';
  String get phase=>advanced?'Foundation':'Reawakening';
- DayPlan get plan=>planFor(DateTime.now().weekday,advanced,s.number('dumbbell')!=null);
+ List<Map<String,Object?>> get assessmentRows=>s.rows('assessments');
+ DayPlan get plan=>personalizedPlan(DateTime.now().weekday,advanced,assessmentRows,s.number('dumbbell'));
+ String dose(String id)=>workoutDose(id,assessmentRows,s.number('dumbbell'))??'Deferred until reassessed';
  @override void initState(){super.initState();WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&s.get('assessment_done').isEmpty)openAssessment();});}
  Future<void> openAssessment()async{await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AssessmentScreen(s)));refresh();}
  String get today=>dayKey(DateTime.now());
@@ -38,19 +40,23 @@ class _HomeState extends State<Home>{
   ]));
  }
  List<Widget> dashboard()=>[
-  panel('Fitness assessment',[Text(s.get('assessment_done').isEmpty?'Establish your starting baseline. Review readiness in Settings before testing.':'Last assessment completed: '+s.get('assessment_done')),FilledButton(onPressed:openAssessment,child:Text(s.get('assessment_done').isEmpty?'Start or resume assessment':'Start or resume reassessment'))]),
-  panel('Today · '+plan.name,[Text(phase),Text(plan.why),const SizedBox(height:8),Text(advanced?'Walking: 5–10 comfortable minutes or less.':'Walking: 2–5 comfortable minutes or less.'),for(final id in plan.ids)ListTile(title:Text(exercises[id]!.name),subtitle:Text(exercises[id]!.dose)),Wrap(spacing:8,runSpacing:8,children:[FilledButton(onPressed:()=>start(false),child:const Text('Begin scheduled session')),OutlinedButton(onPressed:()=>start(true),child:const Text('Two-minute version')),OutlinedButton(onPressed:()=>setState(()=>tab=3),child:const Text('Log walk'))])]),
+  panel('Fitness assessment',[Text(s.get('assessment_done').isEmpty?'Establish your starting baseline. Readiness and timing are available inside the assessment.':'Last assessment completed: '+s.get('assessment_done')),if(reassessmentDue(s.get('assessment_done'),DateTime.now()))const Text('Your 28-day reassessment is due. Repeat when rested.'),FilledButton(onPressed:openAssessment,child:Text(s.get('assessment_done').isEmpty?'Start or resume assessment':'Start or resume reassessment'))]),
+  panel('Today · '+plan.name,[Text(phase),Text(plan.why),const SizedBox(height:8),Text(advanced?'Walking: 5–10 comfortable minutes or less.':'Walking: 2–5 comfortable minutes or less.'),for(final id in plan.ids)ListTile(title:Text(exercises[id]!.name),subtitle:Text(dose(id))),Wrap(spacing:8,runSpacing:8,children:[FilledButton(onPressed:()=>start(false),child:const Text('Begin scheduled session')),OutlinedButton(onPressed:()=>start(true),child:const Text('Light workout')),OutlinedButton(onPressed:()=>setState(()=>tab=3),child:const Text('Log walk'))])]),
   panel('Daily habit',[Text(s.rows('sessions').where((x)=>x['status']=='completed').length.toString()+' completed sessions. No streak penalties.')]),warning()
  ];
  Future<void> start(bool short)async{
   if(s.get('ready')!='yes'){message('Review readiness in Settings first.');setState(()=>tab=5);return;}
   final p=plan;
+  if(p.ids.isEmpty){message('No suitable exercises for this session. Rest or reassess when ready.');return;}
+  if(p.strength&&assessmentRecoveryNeeded(assessmentRows,DateTime.now())){message('Allow recovery after strength testing. Choose gentle walking or rest.');return;}
   if(recentlyTrained(p,s.rows('sessions'),DateTime.now())){message('This muscle group was trained recently. Choose easy walking or recovery today.');return;}
   await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SessionScreen(store:s,plan:p,phase:phase,short:short)));
   refresh();
  }
+ DateTime get programmeStart=>cycleStart(s.get('programme_anchor',s.get('assessment_done')),DateTime.now());
+ DateTime calendarDate(int week,int d)=>DateTime(programmeStart.year,programmeStart.month,programmeStart.day+week*7+d%7);
  List<Widget> programme()=>[
-  panel('Fixed weekly rotation',[Text('Current phase: '+phase),const Text('The same sequence repeats weekly. No random routines. Rest when needed.'),for(var d=1;d<=7;d++)ListTile(title:Text(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][d-1]+' · '+planFor(d,advanced,s.number('dumbbell')!=null).name),subtitle:Text(planFor(d,advanced,s.number('dumbbell')!=null).why),trailing:d==DateTime.now().weekday?const Text('Today'):null)]),
+  panel('28-day training calendar',[Text('Current phase: '+phase),const Text('Four Sunday-first weeks. Full or light options; rest when needed. Targets use matching assessment results when available.'),for(var week=0;week<4;week++)ExpansionTile(initiallyExpanded:calendarDays(DateTime.now(),programmeStart)~/7==week,title:Text('Week ${week+1} · ${dayKey(calendarDate(week,7))}'),children:[for(final d in [7,1,2,3,4,5,6])ListTile(title:Text(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][d-1]+' · '+personalizedPlan(d,advanced,assessmentRows,s.number('dumbbell')).name),subtitle:Text(personalizedPlan(d,advanced,assessmentRows,s.number('dumbbell')).ids.map((id)=>exercises[id]!.name).join(', ')),trailing:dayKey(calendarDate(week,d))==today?const Text('Today'):null)])]),
   panel('Progression',[const Text('Reawakening: two light strength days. Foundation: four light alternating upper/lower days. Six comfortable full strength days are the minimum before selecting Foundation; not medical clearance.'),Text(canAdvance(s.rows('sessions'))?'Minimum log requirement met. Review recovery before changing phase.':'Continue the current foundation habit.')])
  ];
  List<Widget> library()=>[
@@ -66,10 +72,11 @@ class _HomeState extends State<Home>{
   if(v==null)return;final laps=double.parse(v[0]);s.walk(today,laps,double.parse(v[1]),int.tryParse(v[2]),walkDistance(laps,s.number('loop'),double.tryParse(v[3])),v[4]);refresh();
   if(v[4]=='Unusual symptoms')message('Stop activity and seek appropriate medical assessment.');
  }
+ String assessmentSummary(Map<String,Object?> row){final seconds=(((row['elapsed_ms'] as num?)??0)/1000).toStringAsFixed(1);final result=row['result'];return '${result==null?'':row['kind']=='distance'?'$result mi · ':'$result reps · '}$seconds sec';}
  List<Widget> progress(){
   final walks=s.rows('walks'),measures=s.rows('measurements'),sessions=s.rows('sessions');
   final mileage=walks.fold<double>(0,(sum,w)=>sum+((w['miles'] as num?)?.toDouble()??0));
-  return [panel('Assessment history',[for(final a in s.rows('assessments').reversed)ListTile(title:Text(a['day'].toString()+' · '+a['exercise'].toString()),subtitle:Text(a['feel']=='Skipped'?'Skipped':(a['result']==null?'Hold':a['result'].toString()+' '+(a['kind']=='distance'?'mi':'reps'))+' · '+(((a['elapsed_ms'] as num?)??0)/1000).toStringAsFixed(1)+' sec · '+a['side'].toString()+(a['load_lb']==null?'':' · '+a['load_lb'].toString()+' lb')+' · '+a['feel'].toString()))]),panel('Progress overview',[Text('Measured mileage: '+mileage.toStringAsFixed(2)+' mi'),Text('Walking records: '+walks.length.toString()),FilledButton(onPressed:editMeasure,child:const Text('Record weight and waist'))]),
+  return [panel('Assessment comparisons',[const Text('First and latest matching results for the same movement, side and weight. Time is shown separately from repetitions.'),for(final item in assessmentItems)if(comparableAssessments(item.id,assessmentRows).length>=2)ListTile(title:Text(item.name),subtitle:Text('First: '+assessmentSummary(comparableAssessments(item.id,assessmentRows).first)+' · Latest: '+assessmentSummary(comparableAssessments(item.id,assessmentRows).last))),if(!assessmentItems.any((item)=>comparableAssessments(item.id,assessmentRows).length>=2))const Text('Repeat a comparable test to see your progress here.')]),panel('Assessment history',[for(final a in s.rows('assessments').reversed)ListTile(title:Text(a['day'].toString()+' · '+assessmentItems.firstWhere((x)=>x.id==a['exercise'],orElse:()=>AssessmentItem(a['exercise'].toString(),a['exercise'].toString(),'','')).name),subtitle:Text(a['feel']=='Skipped'?'Skipped':(a['result']==null?'Hold':a['result'].toString()+' '+(a['kind']=='distance'?'mi':'reps'))+' · '+(((a['elapsed_ms'] as num?)??0)/1000).toStringAsFixed(1)+' sec · '+a['side'].toString()+(a['load_lb']==null?'':' · '+a['load_lb'].toString()+' lb')+' · '+a['feel'].toString()))]),panel('Progress overview',[Text('Measured mileage: '+mileage.toStringAsFixed(2)+' mi'),Text('Walking records: '+walks.length.toString()),FilledButton(onPressed:editMeasure,child:const Text('Record weight and waist'))]),
    panel('Body weight',[HistoryChart(measures.map((m)=>(m['weight'] as num).toDouble()).toList(),'lb')]),
    panel('Waist circumference',[HistoryChart(measures.map((m)=>(m['waist'] as num).toDouble()).toList(),'in')]),
    panel('Walking distance per entry',[HistoryChart(walks.where((w)=>w['miles']!=null).map((w)=>(w['miles'] as num).toDouble()).toList(),'mi')]),
