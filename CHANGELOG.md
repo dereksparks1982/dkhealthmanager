@@ -1,4 +1,9 @@
 # Changelog
+## 0.4.1
+- Fix the readiness widget test viewport: the default small test surface did not mount the Start control below the animated demonstration and readiness panel.
+- Verify the Start and Stop state transitions and enabled Save control in the test. Restore the test viewport and dispose widgets before closing SQLite.
+- Keep all build gates and application readiness behavior unchanged. 0.4.0 local analyzer reported informational notices only; the corrected test and native build still require execution.
+
 ## 0.4.0
 - Inline readiness, count-up timer controls, preparation/rest options, optional local sound cues, full assessment sketch coverage, separate-side entry and transactional result saves.
 - Initial baseline-derived one-set targets, light versions of the same movements, dated four-week Sunday-first calendar, comparable first/latest results and reassessment prompt.

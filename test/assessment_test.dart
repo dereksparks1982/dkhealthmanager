@@ -20,6 +20,9 @@ void main(){
   final db=sqlite3.openInMemory();
   final s=Store(db);
   try{
+   // ListView lazily creates children; use a desktop-sized viewport so
+   // the readiness checkbox and both timer controls are mounted together.
+   await tester.binding.setSurfaceSize(const Size(1280,1400));
    s.set('assessment_prep','0');s.set('assessment_sound','no');
    await tester.pumpWidget(MaterialApp(home:AssessmentScreen(s)));
    final start=find.widgetWithText(FilledButton,'Start');
@@ -33,7 +36,14 @@ void main(){
    await tester.tap(start);
    await tester.pump();
    expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton,'Stop')).onPressed,isNotNull);
+   await tester.tap(find.widgetWithText(OutlinedButton,'Stop'));
+   await tester.pump();
+   expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton,'Stop')).onPressed,isNull);
+   expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton,'Save result and next')).onPressed,isNotNull);
+  }finally{
    await tester.pumpWidget(const SizedBox.shrink());
-  }finally{db.close();}
+   await tester.binding.setSurfaceSize(null);
+   db.close();
+  }
  });
 }

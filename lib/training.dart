@@ -1,4 +1,4 @@
-const version='0.4.0';
+const version='0.4.1';
 const safety='Persistent pain or unexplained breathlessness: seek medical assessment before starting. Stop for sharp pain, dizziness or unusual breathlessness. Chest pain, fainting or severe breathlessness require emergency care. Rest when ill or injured.';
 class Exercise {
  final String name,muscles,dose,why,how,easier;
