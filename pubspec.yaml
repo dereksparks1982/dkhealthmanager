@@ -1,7 +1,7 @@
 name: dk_health_manager
 description: Offline fitness companion by DK Softworks.
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 environment:
   sdk: '>=3.10.0 <4.0.0'
 dependencies:

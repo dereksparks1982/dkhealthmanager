@@ -3,6 +3,7 @@ import 'training.dart';
 import 'store.dart';
 import 'graphics.dart';
 import 'session.dart';
+import 'assessment.dart';
 Future<void> main() async {
  WidgetsFlutterBinding.ensureInitialized();
  try {final store=await Store.open();runApp(HealthApp(store));}
@@ -21,6 +22,8 @@ class _HomeState extends State<Home>{
  bool get advanced=>s.get('phase')=='Foundation';
  String get phase=>advanced?'Foundation':'Reawakening';
  DayPlan get plan=>planFor(DateTime.now().weekday,advanced,s.number('dumbbell')!=null);
+ @override void initState(){super.initState();WidgetsBinding.instance.addPostFrameCallback((_){if(mounted&&s.get('assessment_done').isEmpty)openAssessment();});}
+ Future<void> openAssessment()async{await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>AssessmentScreen(s)));refresh();}
  String get today=>dayKey(DateTime.now());
  void refresh(){if(mounted)setState((){});}
  void message(String text){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(text)));}
@@ -35,6 +38,7 @@ class _HomeState extends State<Home>{
   ]));
  }
  List<Widget> dashboard()=>[
+  panel('Fitness assessment',[Text(s.get('assessment_done').isEmpty?'Establish your starting baseline. Review readiness in Settings before testing.':'Last assessment completed: '+s.get('assessment_done')),FilledButton(onPressed:openAssessment,child:Text(s.get('assessment_done').isEmpty?'Start or resume assessment':'Start or resume reassessment'))]),
   panel('Today · '+plan.name,[Text(phase),Text(plan.why),const SizedBox(height:8),Text(advanced?'Walking: 5–10 comfortable minutes or less.':'Walking: 2–5 comfortable minutes or less.'),for(final id in plan.ids)ListTile(title:Text(exercises[id]!.name),subtitle:Text(exercises[id]!.dose)),Wrap(spacing:8,runSpacing:8,children:[FilledButton(onPressed:()=>start(false),child:const Text('Begin scheduled session')),OutlinedButton(onPressed:()=>start(true),child:const Text('Two-minute version')),OutlinedButton(onPressed:()=>setState(()=>tab=3),child:const Text('Log walk'))])]),
   panel('Daily habit',[Text(s.rows('sessions').where((x)=>x['status']=='completed').length.toString()+' completed sessions. No streak penalties.')]),warning()
  ];
@@ -65,7 +69,7 @@ class _HomeState extends State<Home>{
  List<Widget> progress(){
   final walks=s.rows('walks'),measures=s.rows('measurements'),sessions=s.rows('sessions');
   final mileage=walks.fold<double>(0,(sum,w)=>sum+((w['miles'] as num?)?.toDouble()??0));
-  return [panel('Progress overview',[Text('Measured mileage: '+mileage.toStringAsFixed(2)+' mi'),Text('Walking records: '+walks.length.toString()),FilledButton(onPressed:editMeasure,child:const Text('Record weight and waist'))]),
+  return [panel('Assessment history',[for(final a in s.rows('assessments').reversed)ListTile(title:Text(a['day'].toString()+' · '+a['exercise'].toString()),subtitle:Text(a['feel']=='Skipped'?'Skipped':(a['result']==null?'Hold':a['result'].toString()+' '+(a['kind']=='distance'?'mi':'reps'))+' · '+(((a['elapsed_ms'] as num?)??0)/1000).toStringAsFixed(1)+' sec · '+a['side'].toString()+(a['load_lb']==null?'':' · '+a['load_lb'].toString()+' lb')+' · '+a['feel'].toString()))]),panel('Progress overview',[Text('Measured mileage: '+mileage.toStringAsFixed(2)+' mi'),Text('Walking records: '+walks.length.toString()),FilledButton(onPressed:editMeasure,child:const Text('Record weight and waist'))]),
    panel('Body weight',[HistoryChart(measures.map((m)=>(m['weight'] as num).toDouble()).toList(),'lb')]),
    panel('Waist circumference',[HistoryChart(measures.map((m)=>(m['waist'] as num).toDouble()).toList(),'in')]),
    panel('Walking distance per entry',[HistoryChart(walks.where((w)=>w['miles']!=null).map((w)=>(w['miles'] as num).toDouble()).toList(),'mi')]),

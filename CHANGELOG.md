@@ -1,4 +1,9 @@
 # Changelog
+## 0.3.0
+- Add first-launch 24-item fitness assessment, count-up stopwatch, manual results, local history and resume.
+- Reassessment available from dashboard. Existing schedule unchanged; adaptive prescription and monthly cycle remain pending.
+- Source only; native compilation and runtime tests not executed.
+
 ## 0.2.0
 - Native Dart and Flutter source replaces temporary browser UI.
 - SQLite persistence, fixed two-phase training, 20 exercise definitions, five draft animations, guided sessions and three charts.

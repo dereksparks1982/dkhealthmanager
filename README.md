@@ -1,4 +1,4 @@
-# DK Health Manager 0.2.0
+# DK Health Manager 0.3.0
 DK Softworks | 40-plus workout and health companion | Operation 50
 
 ## Native Flutter foundation
@@ -10,6 +10,10 @@ Dart + Flutter, Linux first. The former HTML prototype is preserved in Git histo
 - Local SQLite database: walking laps, tracker distance, steps, duration, weight, waist, training history and optional profile.
 - Three basic chronological trend charts, using only recorded data.
 - Explicit Foundation selection after six comfortable full strength days; not automatic or a medical clearance. No progression beyond Foundation yet.
+
+## Assessment source (0.3.0)
+- First-launch guided assessment with 24 curated tests for returning adults; one count-up timed set per test, manual reps or distance, hold duration, load, side and stop reason. Skip and resume across days; previous records retained. Readiness is required before timing. Existing five draft demonstrations are reused; other tests have written cues. No mandatory exhaustion.
+- Assessment history and manual reassessment entry added. Automatic workout prescription, monthly scheduling, separate bilateral test prompts, advanced comparisons and full animation coverage remain pending. No personal data committed.
 
 ## Build on Linux
 Install a stable Flutter SDK with Dart >=3.10 and Linux desktop prerequisites. See https://docs.flutter.dev/platform-integration/linux/setup.
