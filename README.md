@@ -1,23 +1,34 @@
-# DK Health Manager 0.1.0 — scaffold
-A 40-plus workout and health app. Application: DK Health Manager. Programme: Operation 50. DK Softworks.
+# DK Health Manager 0.2.0
+DK Softworks | 40-plus workout and health companion | Operation 50
 
-## Run
-Extract the archive and double-click `index.html` in a modern browser. No install, dependencies, accounts, or network requests are required. External references are optional links. This is an offline browser-based prototype, not a native packaged executable. Browser storage behavior for file URLs varies; export backups frequently. Do not treat it as a medical record system. Local storage is not encrypted.
+## Native Flutter foundation
+Dart + Flutter, Linux first. The former HTML prototype is preserved in Git history at e46bd85. No HTML, JavaScript or Electron application interface. No accounts, telemetry, network service or personal health records in the repository.
 
-## Implemented
-- Calendar-based fixed seven-day rotation, no random exercise generator.
-- Reawakening phase, very light upper/lower practice and recovery days; 2-day fallback described.
-- Guided session steps, one-movement fallback, skip, partial completion, explicit safety readiness setting.
-- Eleven original schematic exercise cards (two future movements), text instructions and easier alternatives. Sketches are placeholders, not professionally validated diagrams.
-- Walking log with laps, measured loop distance, optional tracker distance and steps, duration, perceived effort. Provisional 0.25 miles is not recorded as fact. Prior unmeasured walks stay unknown.
-- Local history, weight and waist tracking, settings and JSON import/export.
+- Fixed seven-day programme: two gentle strength days in Reawakening; four alternating strength days in Foundation. Walking, mobility and recovery as tolerated.
+- 20 exercise definitions with purpose, instructions and easier options. Five draft looping exercise sketches; not validated anatomical demonstrations. More advanced dumbbell exercises are reference entries only.
+- Guided sessions, optional 60-second rest timer, shortened workouts, symptom stop, partial logging and conservative same-muscle recovery check.
+- Local SQLite database: walking laps, tracker distance, steps, duration, weight, waist, training history and optional profile.
+- Three basic chronological trend charts, using only recorded data.
+- Explicit Foundation selection after six comfortable full strength days; not automatic or a medical clearance. No progression beyond Foundation yet.
 
-## Next milestones
-1. Clinically reviewed onboarding and pain-safe modifications; confirm available equipment and baseline; validate anatomy and movement artwork before release.
-2. Dedicated phase plans, user-controlled progression, set/repetition/rest timer, exercise-specific load logs and recovery scheduling. Expand full muscle map and deliberate movement coverage; include safe dumbbell equivalents for kettlebell patterns.
-3. Walking baseline and trends, pace, optional tracker import; backfill earlier laps only with explicit confirmation.
-4. Voice coaching, accessible TV and tablet interface, offline animated diagrams, complete nutrition and recovery education.
-5. Native standalone Linux distribution with a real executable, then Windows/macOS as appropriate; durable local database, versioned migrations and tests.
+## Build on Linux
+Install a stable Flutter SDK with Dart >=3.10 and Linux desktop prerequisites. See https://docs.flutter.dev/platform-integration/linux/setup.
 
-## Guidance
-General adult guidelines: CDC https://www.cdc.gov/physical-activity-basics/guidelines/adults.html and NIDDK https://www.niddk.nih.gov/health-information/weight-management/tips-get-active/tips-starting-physical-activity . Start gradually; the initial practice is not an individualized medical prescription. Persistent or unexplained pain or breathlessness warrants medical assessment. Severe breathlessness, fainting or chest pain warrants urgent care.
+```bash
+bash maintenance/build_linux.sh
+```
+
+The script generates the Linux runner if absent, resolves dependencies, analyzes, tests and compiles. It does not install system packages. Build-time network access may be required. Keep the entire release bundle together. SQLite uses sqlite3 3.x native build hooks. Native dependency bundling still needs verification.
+
+## Status and limitations
+Source migration only; Flutter/Dart SDK unavailable in the authoring environment. No successful compile, analyzer run, unit test run or standalone executable is claimed. Dependency resolution, generated Linux runner and runtime testing are pending.
+SQLite data is not encrypted. Old browser data stays in its original storage. Legacy backup import and new in-app export/restore are pending; retain old exports. Profile values are entered locally and not hardcoded.
+ 
+## Roadmap
+1. Compile and validate Linux build; restore backup/export and browser migration; dependency lock and native bundle audit.
+2. Expand and review animated exercise encyclopedia, anatomy map and complete muscle coverage.
+3. Personalised progressive training and recovery, controlled kettlebell-inspired dumbbell curriculum, walking milestones.
+4. Voice coaching, complex date-based interactive charts, nutrition, hydration and sleep.
+5. Standalone Linux release, tablet/TV layout and later mobile/desktop platforms.
+
+General fitness guidance only. Persistent pain or unexplained breathlessness warrants medical assessment. Severe breathlessness, fainting or chest pain warrants emergency care. Progress according to comfort and recovery, not deadlines.

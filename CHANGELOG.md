@@ -1,0 +1,9 @@
+# Changelog
+## 0.2.0
+- Native Dart and Flutter source replaces temporary browser UI.
+- SQLite persistence, fixed two-phase training, 20 exercise definitions, five draft animations, guided sessions and three charts.
+- Linux build script and tests supplied, not executed.
+- Pending: compile, test, backup migration, anatomy review and standalone packaging.
+
+## 0.1.0
+- Initial offline HTML prototype; 11 exercises, fixed schedule, walking and measurement logs.
