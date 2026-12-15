@@ -75,6 +75,6 @@ class _AssessmentState extends State<AssessmentScreen>{
  OutlinedButton(onPressed:clock.isRunning?null:()=>advance(true),child:const Text('Skip test')),
  TextButton(onPressed:clock.isRunning?null:()=>Navigator.pop(context),child:const Text('Finish for today')),
  const Text(safety)
- ]);
+ ]));
  }
 }

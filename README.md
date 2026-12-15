@@ -1,4 +1,4 @@
-# DK Health Manager 0.3.0
+# DK Health Manager 0.3.1
 DK Softworks | 40-plus workout and health companion | Operation 50
 
 ## Native Flutter foundation

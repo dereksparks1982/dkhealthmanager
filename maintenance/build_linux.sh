@@ -10,7 +10,7 @@ if [[ ! -d linux ]]; then
   if [[ ! -f .metadata ]]; then cp "$runner/runner/.metadata" ./.metadata; fi
 fi
 flutter pub get
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 flutter build linux --release
 echo "Release bundle: build/linux/<architecture>/release/bundle/"

@@ -1,4 +1,9 @@
 # Changelog
+## 0.3.1
+- Fix missing closing parenthesis in the assessment screen discovered by the first local analyzer run.
+- Treat analyzer informational notices as nonfatal while retaining errors, warnings and tests as build gates. Keep existing Material imports for compatibility.
+- Native build and runtime verification pending.
+
 ## 0.3.0
 - Add first-launch 24-item fitness assessment, count-up stopwatch, manual results, local history and resume.
 - Reassessment available from dashboard. Existing schedule unchanged; adaptive prescription and monthly cycle remain pending.
